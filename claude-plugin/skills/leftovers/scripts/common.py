@@ -93,6 +93,8 @@ def du_bytes(path: str, timeout: float = 60) -> Tuple[Optional[int], bool]:
     """Disk use of a path in bytes, from `du -sk -x`. Returns (bytes, complete).
 
     A path that is missing gives (0, True); a timeout gives (None, False).
+    du exits 1 when it could not read part of the tree (another account's or
+    a macOS-protected folder): the size is then a minimum, so complete=False.
     """
     if not os.path.lexists(path):
         return 0, True
@@ -100,7 +102,7 @@ def du_bytes(path: str, timeout: float = 60) -> Tuple[Optional[int], bool]:
     if code == 124:
         return None, False
     first = out.strip().split("\t", 1)[0] if out.strip() else ""
-    return (int(first) * 1024 if first.isdigit() else None), True
+    return (int(first) * 1024 if first.isdigit() else None), code == 0
 
 
 def du_many(paths: Iterable[str], timeout: float = 60, workers: int = 8) -> Dict[str, Tuple[Optional[int], bool]]:

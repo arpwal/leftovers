@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from common import HOME, human, parallel, stream_lines
 
@@ -46,12 +46,12 @@ def home_children(home: Path = HOME) -> List[str]:
     return out
 
 
-def top_dirs(budget: float = 90, limit: int = 20) -> List[Dict]:
+def top_dirs(budget: float = 90, limit: Optional[int] = 20) -> List[Dict]:
     """The `limit` biggest home folders, each with its biggest children."""
     folders = home_children()
     results = parallel(lambda f: measure(f, budget), folders, workers=16)
     results.sort(key=lambda r: r["bytes"], reverse=True)
-    return results[:limit]
+    return results if limit is None else results[:limit]
 
 
 def text(rows: List[Dict], home: str = str(HOME)) -> str:

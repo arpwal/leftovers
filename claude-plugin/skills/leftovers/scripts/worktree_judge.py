@@ -34,6 +34,8 @@ def keep_reason(f: Dict) -> str:
         return "Couldn't read git status"
     if f["tracked"]:
         return plural(f["tracked"], "uncommitted change")
+    if f.get("orphan_commits"):
+        return "Detached HEAD with commits on no branch (removing it would lose them)"
     if f.get("users"):
         return "In use by " + ", ".join(f["users"][:3])
     pr = f.get("pr")

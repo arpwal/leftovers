@@ -264,14 +264,15 @@ needed. In Claude Code:
 Then say "disk full", "free up space" or "clean up stale worktrees", or run
 `/leftovers:leftovers`. Claude:
 
-1. **Scans.** It finds developer caches, Claude Code temp folders and your biggest
-   folders. It finds git worktrees and checks each branch's PR on GitHub, so it catches
+1. **Scans.** It shows your free space and where all the used space goes: you, other
+   accounts on a shared Mac, apps, and macOS. It finds developer caches, Claude Code temp
+   folders, old copies Chrome leaves behind, and your biggest folders. It finds git worktrees and checks each branch's PR on GitHub, so it catches
    squash merges too. It can also find leftover dev processes.
 2. **Asks.** It shows what is safe, what you should review, and what it will keep. Then
    it asks you what to clear.
 3. **Clears only what you said yes to.** It checks every item again first. It never
-   force-removes a worktree, never deletes a branch, and never touches Poetry venvs or
-   Docker volumes.
+   force-removes a worktree, never deletes a branch, and never touches Poetry venvs,
+   Docker volumes, or other accounts' files.
 
 The scripts live in [`claude-plugin/skills/leftovers/scripts/`](claude-plugin/skills/leftovers/scripts/). They use
 only Python's standard library. You can run them by hand too: start with

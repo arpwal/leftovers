@@ -19,6 +19,8 @@ from typing import Dict, List, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import disk_extras  # noqa: E402
+import chrome_clones  # noqa: E402
+import system_scan  # noqa: E402
 import topdirs  # noqa: E402
 from catalog import CATALOG, Entry  # noqa: E402
 from common import GROUPS, HOME, KEEP, df_root, du_many, emit, human, table, which  # noqa: E402
@@ -64,13 +66,18 @@ def scan(args: argparse.Namespace) -> Dict:
     started = time.time()
     procs = snapshot()
     jobs = [lambda: cache_items(procs), disk_extras.docker_items, disk_extras.simulator_items,
-            disk_extras.snapshot_items, disk_extras.library_cache_items]
+            disk_extras.snapshot_items, disk_extras.library_cache_items, chrome_clones.items]
     if not args.no_claude_tmp:
         jobs.append(lambda: disk_extras.claude_tmp_items(procs))
     with ThreadPoolExecutor(max_workers=len(jobs) + 1) as pool:
-        top = pool.submit(lambda: [] if args.no_top else topdirs.top_dirs(budget=args.budget))
+        top = pool.submit(lambda: [] if args.no_top else topdirs.top_dirs(budget=args.budget, limit=None))
         items = [i for found in pool.map(lambda job: job(), jobs) for i in found]
-        return {"df": df_root(), "items": items, "top": top.result(), "elapsed_s": round(time.time() - started, 1)}
+        every = top.result()
+    df = df_root()
+    home = sum(r["bytes"] for r in every)
+    overview = None if args.no_top else system_scan.scan(home, df["used"], budget=args.budget)
+    return {"df": df, "items": items, "top": every[:20], "home_bytes": home, "overview": overview,
+            "elapsed_s": round(time.time() - started, 1)}
 
 
 def rows_for(items: List[Dict]) -> List[List[str]]:
@@ -96,12 +103,12 @@ def text(data: Dict) -> str:
         total = sum(i["bytes"] or 0 for i in items)
         out += ["", f"{group} ({len(items)} items, {human(total)})",
                 table(rows_for(items), ["#", "id", "size", "what", "why"])]
+    if data.get("overview"):
+        out += ["", f"Where the {human(df['used'])} used goes (only your own account is ever cleaned):",
+                system_scan.text(data["overview"])]
     if data["top"]:
-        home = sum(r["bytes"] for r in data["top"])
-        out += ["", f"Biggest folders in your home folder (top {len(data['top'])}, {human(home)}):",
-                topdirs.text(data["top"]),
-                f"  The other ~{human(max(0, df['used'] - home))} used is outside these folders: macOS, "
-                "/Applications, other users, swap, Time Machine snapshots."]
+        out += ["", f"Biggest folders in your home folder (top {len(data['top'])} of {human(data['home_bytes'])}):",
+                topdirs.text(data["top"])]
     out += ["", "Sizes are du's estimate; APFS clones and snapshots can make the freed space smaller."]
     return "\n".join(out)
 

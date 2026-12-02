@@ -156,6 +156,16 @@ def in_default(repo: str, commit: Optional[str], refs: List[str]) -> bool:
     return bool(commit) and any(is_ancestor(repo, commit, ref) for ref in refs)
 
 
+def on_some_branch(repo: str, commit: Optional[str]) -> bool:
+    """Is the commit reachable from any local or remote branch? A detached
+    worktree whose HEAD is on none would lose those commits when removed."""
+    if not commit:
+        return True
+    code, out = git(["for-each-ref", "--contains", commit, "--count=1", "--format=%(refname)",
+                     "refs/heads", "refs/remotes"], repo, timeout=30)
+    return code != 0 or bool(out.strip())  # unreadable -> don't claim it's orphaned
+
+
 def commit_time(repo: str, commit: Optional[str]) -> Optional[int]:
     code, out = git(["show", "-s", "--format=%ct", commit], repo, timeout=10) if commit else (1, "")
     return int(out.strip()) if code == 0 and out.strip().isdigit() else None

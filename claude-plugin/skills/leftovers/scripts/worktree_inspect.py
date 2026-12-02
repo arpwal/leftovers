@@ -81,6 +81,8 @@ def inspect(tree: Dict, ctx: RepoContext, procs: Dict[int, Proc], measure: bool 
         open_pr = bool(f["pr"] and f["pr"]["state"] == "OPEN")
         decided = open_pr or f["head_in_pr"] or bool(f["tracked"]) or bool(f["users"])
         f.update(landing_facts(tree, ctx, decided))
+        f["orphan_commits"] = (not tree.get("branch") and not f["in_main"]
+                               and not git_facts.on_some_branch(ctx.repo, tree.get("head")))
         last = git_facts.commit_time(ctx.repo, tree.get("head"))
         f["last_commit"], f["last_commit_days"] = last, age_days(last)
     sized = measure and not tree["prunable"] and not tree["is_main"]

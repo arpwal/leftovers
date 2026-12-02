@@ -24,7 +24,9 @@ The scans only read. Only `clean.py --yes` changes anything.
 5. Stop a Postgres cluster (`pg_ctl -D <dir> stop -m fast`) before you delete its data
    folder. Stop local servers before you delete their data.
 6. No `sudo` and no `rm -rf` of your own. Every delete goes through `clean.py`.
-7. **Disk completely full (ENOSPC):** Claude Code may not be able to run anything. Ask
+7. **Shared Mac:** only the current account's files are ever cleaned (clean.py checks the
+   owner). Other accounts are shown so the user knows where space went, never offered.
+8. **Disk completely full (ENOSPC):** Claude Code may not be able to run anything. Ask
    the user to free a little first with a `!` command, such as `! npm cache clean --force`
    or `! go clean -cache` or `! brew cleanup -s`, then start the scan.
 
@@ -44,6 +46,12 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/worktree_scan.py" --save W/wt.json      # ~
 python3 "${CLAUDE_SKILL_DIR}/scripts/procs_scan.py" --save W/procs.json      # ~1 s; when asked about memory or slowness
 ```
 
+disk_scan.py also prints **where all the used space goes**, by owner: you (home folder +
+your temp area), each other account (or "private" when it can't be read), apps, shared
+folders, macOS volumes, and what is left unread. On a shared Mac, say plainly that the
+"private accounts" / "can't read" line belongs to other people and only an admin can
+measure it (`sudo du -sxh /Users/*`, which the user runs themselves).
+
 Useful flags:
 - `disk_scan.py --budget 30`: a shorter home-folder overview. `--no-top` skips it.
 - `worktree_scan.py --repo DIR` or `--root DIR`: limit the scan to one repo or folder.
@@ -53,7 +61,7 @@ What the groups mean:
 
 | Group | Worktrees | Disk items | Processes |
 |---|---|---|---|
-| SAFE | PR merged, or the tip is on the default branch (merged or squash-merged). Clean, no open PR, nothing running in it, quiet for 2+ hours. | A cache that rebuilds itself, with nothing using it. Claude temp folders idle 3+ days. | An orphaned dev process idle 12+ hours, or one whose folder was deleted. |
+| SAFE | PR merged, or the tip is on the default branch (merged or squash-merged). Clean, no open PR, nothing running in it, quiet for 2+ hours. | A cache that rebuilds itself, with nothing using it. Claude temp folders idle 3+ days. Old Chrome self-copies (`chrome-clones:old`, newest kept). | An orphaned dev process idle 12+ hours, or one whose folder was deleted. |
 | REVIEW | PR closed without merging, no PR and not on main, untracked files only, or changed in the last 2 hours. | Costly to get back: Hugging Face models, Xcode archives, Trash, app caches, Docker images or containers. | Orphaned recently or still busy. Test Postgres clusters. |
 | KEEP | Uncommitted changes, open PR, a process inside, locked, the main checkout, your current folder, or PR state unreadable. | In use, macOS-owned, Docker volumes, Ollama or LM Studio models, Time Machine snapshots. | Everything else. |
 
@@ -105,8 +113,10 @@ Delete the work folder W when done.
 
 ## What it never does
 
-- Delete anything outside the catalog paths, a direct child of `~/Library/Caches`, or a
-  Claude session folder under `/private/tmp/claude-<uid>/`.
+- Delete anything outside the catalog paths, a direct child of `~/Library/Caches`, a
+  Claude session folder under `/private/tmp/claude-<uid>/`, or an old Chrome copy in your
+  own temp area.
+- Touch another account's files, folders or databases.
 - Follow symlinks. A linked cache path is refused.
 - Delete branches.
 - Use `git worktree remove --force`.

@@ -10,6 +10,7 @@ import signal
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
+import chrome_clones
 import disk_extras
 import fsops
 import proc_rules
@@ -67,7 +68,7 @@ def check_folder(item: Dict, checker: Callable[[str], Optional[str]], group_of: 
                  whole: bool) -> Dict:
     """claude-tmp (remove the folder) and libcache (empty it): path rules, then group rules."""
     path = item["id"].split(":", 1)[1]
-    why = checker(path)
+    why = checker(path) or (None if fsops.owned_by_me(path) else "another account's folder")
     if why:
         return refuse(why)
     if not os.path.isdir(path):
@@ -144,8 +145,13 @@ def check_proc(item: Dict) -> Dict:
 def check_postgres(item: Dict) -> Dict:
     """pg:<datadir> in a temp folder: `pg_ctl stop -m fast`, then delete the data folder."""
     data = item["id"].split(":", 1)[1]
-    if not data.startswith(proc_rules.TMP_PREFIXES) or not os.path.isfile(os.path.join(data, "PG_VERSION")):
-        return refuse("not a Postgres data folder in a temp folder")
+    real = os.path.realpath(data)
+    if (not fsops.plain_real_path(real) or not real.startswith(proc_rules.TMP_PREFIXES)
+            or not os.path.isfile(os.path.join(real, "PG_VERSION"))):
+        return refuse("not a Postgres data folder in a temp folder (no `..` or links)")
+    if not fsops.owned_by_me(real):
+        return refuse("another account's database")
+    data = real
     if not item.get("review_ok"):
         return refuse("REVIEW item: needs review_ok in the plan")
     postmaster = next((p for p in snapshot(with_cwd=False).values() if proc_rules.postgres_data_dir(p) == data), None)
@@ -181,4 +187,6 @@ def check(item: Dict) -> Dict:
         return check_proc(item)
     if kind == "pg":
         return check_postgres(item)
+    if kind == "chrome-clones":
+        return chrome_clones.check(item)
     return refuse(f"unknown item kind '{kind}'")

@@ -15,8 +15,19 @@ from disk_extras import CATALOGUED, CLAUDE_TMP, LIB_CACHES, NEVER_LIB
 
 
 def plain_real_path(path: str) -> bool:
-    """No symlink anywhere: the path is exactly its real path."""
-    return os.path.realpath(path) == os.path.normpath(path) and not os.path.islink(path)
+    """Absolute, already normal (no `..`, `.`, `//`), and no symlink anywhere:
+    the path is exactly its real path. `/x/claude-501/p/..` normalizes to a
+    parent folder, so it must fail here rather than be checked by its parts."""
+    return (os.path.isabs(path) and path == os.path.normpath(path)
+            and os.path.realpath(path) == path and not os.path.islink(path))
+
+
+def owned_by_me(path: str) -> bool:
+    """On a shared Mac, never touch another account's files."""
+    try:
+        return os.lstat(path).st_uid == os.getuid()
+    except OSError:
+        return False
 
 
 def check_catalog_path(path: str) -> Optional[str]:
