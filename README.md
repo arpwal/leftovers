@@ -273,9 +273,9 @@ Then say "disk full", "free up space" or "clean up stale worktrees", or run
    force-removes a worktree, never deletes a branch, and never touches Poetry venvs or
    Docker volumes.
 
-The scripts live in [`skills/leftovers/scripts/`](skills/leftovers/scripts/). They use
+The scripts live in [`claude-plugin/skills/leftovers/scripts/`](claude-plugin/skills/leftovers/scripts/). They use
 only Python's standard library. You can run them by hand too: start with
-`python3 skills/leftovers/scripts/disk_scan.py --help`.
+`python3 claude-plugin/skills/leftovers/scripts/disk_scan.py --help`.
 
 ## Privacy
 

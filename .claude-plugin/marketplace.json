@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "leftovers",
-      "source": "./",
+      "source": "./claude-plugin",
       "description": "Lists where disk space goes and which git worktrees are safe to remove, then clears only what you approve."
     }
   ]

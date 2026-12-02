@@ -17,5 +17,5 @@
     "caches",
     "macos"
   ],
-  "icon": "./design/AppIcon-1024.png"
+  "icon": "./assets/icon.png"
 }
