@@ -1,0 +1,21 @@
+{
+  "name": "leftovers",
+  "displayName": "Leftovers",
+  "version": "1.0.0",
+  "description": "Find what's eating your disk and which git worktrees are safe to remove, then clear only what you approve. Runs inside Claude Code; no app needed.",
+  "author": {
+    "name": "Arpit Agarwal",
+    "url": "https://github.com/arpwal"
+  },
+  "homepage": "https://github.com/arpwal/leftovers#use-it-in-claude-code",
+  "repository": "https://github.com/arpwal/leftovers",
+  "license": "MIT",
+  "keywords": [
+    "disk",
+    "cleanup",
+    "git-worktrees",
+    "caches",
+    "macos"
+  ],
+  "icon": "./design/AppIcon-1024.png"
+}

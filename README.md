@@ -251,6 +251,32 @@ leftovers --help     # every command
 An agent can run `leftovers --json`, read `likelyLeaks` and `duplicateToolServers`,
 and decide what to do. It's the same data the app shows.
 
+## Use it in Claude Code
+
+Leftovers also ships as a Claude Code plugin. It runs inside Claude Code, with no app
+needed. In Claude Code:
+
+```
+/plugin marketplace add arpwal/leftovers
+/plugin install leftovers@leftovers
+```
+
+Then say "disk full", "free up space" or "clean up stale worktrees", or run
+`/leftovers:leftovers`. Claude:
+
+1. **Scans.** It finds developer caches, Claude Code temp folders and your biggest
+   folders. It finds git worktrees and checks each branch's PR on GitHub, so it catches
+   squash merges too. It can also find leftover dev processes.
+2. **Asks.** It shows what is safe, what you should review, and what it will keep. Then
+   it asks you what to clear.
+3. **Clears only what you said yes to.** It checks every item again first. It never
+   force-removes a worktree, never deletes a branch, and never touches Poetry venvs or
+   Docker volumes.
+
+The scripts live in [`skills/leftovers/scripts/`](skills/leftovers/scripts/). They use
+only Python's standard library. You can run them by hand too: start with
+`python3 skills/leftovers/scripts/disk_scan.py --help`.
+
 ## Privacy
 
 Leftovers collects nothing and has no telemetry. Its only network request is a daily update
