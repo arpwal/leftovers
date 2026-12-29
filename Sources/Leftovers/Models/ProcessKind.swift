@@ -29,8 +29,9 @@ enum ProcessKind: String, Hashable {
     /// framework Python runs from `Python.framework/…/Python.app/Contents/MacOS/Python`
     /// and is an interpreter, not a desktop app. (Slack's helpers sit in
     /// `Slack.app/Contents/Frameworks/…` — the `.app` comes first, so they stay apps.)
+    /// Claude Code runs from a `claude.app` too, but in a terminal.
     private static func isDesktopApp(_ path: String) -> Bool {
-        guard let app = path.range(of: ".app/Contents/") else { return false }
+        guard let app = path.range(of: ".app/Contents/"), !path.contains("/claude/versions/") else { return false }
         guard let framework = path.range(of: ".framework/") else { return true }
         return app.lowerBound < framework.lowerBound
     }

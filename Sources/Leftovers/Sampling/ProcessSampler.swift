@@ -32,8 +32,8 @@ struct ProcessSampler {
     /// `pbi_name` holds up to 32 chars, `pbi_comm` only 16; the path is the fallback.
     private func displayName(info: proc_bsdinfo, path: String) -> String {
         let name = CString.decode(tuple: info.pbi_name)
-        // Claude Code runs as `…/claude/versions/2.1.283`: name it, keep the version.
-        if path.contains("/claude/versions/") { return "claude \(name)" }
+        // Claude Code's own name is its version, or just `claude` in an app bundle: show both.
+        if let version = AgentKind.claudeCodeVersion(path: path) { return "claude \(version)" }
         if !name.isEmpty { return name }
         let comm = CString.decode(tuple: info.pbi_comm)
         return comm.isEmpty ? (path as NSString).lastPathComponent : comm

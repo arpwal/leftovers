@@ -11,6 +11,19 @@ struct AgentTests {
         #expect(AgentKind.detect(path: "/opt/homebrew/bin/node", name: "node", arguments: ["node", "server.js"]) == nil)
     }
 
+    @Test func listsClaudeCodeThatRunsFromAnAppBundle() {
+        let path = "/x/.local/share/claude/versions/bundles/2.1.352@test/claude.app/Contents/MacOS/claude"
+        let sessions = AgentSessionBuilder([Fixture.process(name: "claude", path: path)]).sessions()
+        #expect(sessions.map(\.kind) == [.claudeCode])
+    }
+
+    @Test func readsTheClaudeCodeVersionFromItsPath() {
+        let versions = "/x/.local/share/claude/versions"
+        #expect(AgentKind.claudeCodeVersion(path: "\(versions)/2.1.283") == "2.1.283")
+        #expect(AgentKind.claudeCodeVersion(path: "\(versions)/bundles/2.1.352@test/claude.app/Contents/MacOS/claude") == "2.1.352")
+        #expect(AgentKind.claudeCodeVersion(path: "/opt/homebrew/bin/claude") == nil)
+    }
+
     @Test func namesToolServersFromArguments() {
         #expect(ToolServerLabel.label(for: ["npm", "exec", "@google-cloud/observability-mcp"]) == "observability-mcp")
         #expect(ToolServerLabel.label(for: ["node", "/x/cloudsql-mcp-proxy.mjs"]) == "cloudsql-mcp-proxy")

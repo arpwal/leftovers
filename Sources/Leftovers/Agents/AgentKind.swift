@@ -23,6 +23,14 @@ enum AgentKind: String, CaseIterable, Codable {
         return nil
     }
 
+    /// Claude Code's version, read from its path: `…/claude/versions/2.1.283`, or an app
+    /// bundle in newer ones, `…/claude/versions/bundles/2.1.352@<build>/claude.app/…`.
+    static func claudeCodeVersion(path: String) -> String? {
+        guard let versions = path.range(of: "/claude/versions/") else { return nil }
+        let folder = path[versions.upperBound...].split(separator: "/").first { $0 != "bundles" }
+        return folder.map { String($0.prefix { $0 != "@" }) }
+    }
+
     /// Desktop apps from the same vendor, used to borrow a recognisable logo.
     var companionBundleIDs: [String] {
         switch self {
