@@ -14,6 +14,13 @@ struct ProcessKindTests {
         #expect(AppBundle.outerPath(of: python) == nil)
     }
 
+    @Test func claudeCodeIsACommandLineToolNotAnApp() {
+        let claude = "/x/.local/share/claude/versions/bundles/2.1.352@test/claude.app/Contents/MacOS/claude"
+        #expect(ProcessKind.classify(path: claude) == .commandLine)
+        #expect(AppBundle.outerPath(of: claude) == nil)
+        #expect(ProcessKind.classify(path: "/Applications/Claude.app/Contents/MacOS/Claude") == .appBundle)
+    }
+
     @Test func xpcHelpersAndSystemBinaries() {
         let encoder = "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/XPCServices/VTEncoderXPCService.xpc/Contents/MacOS/VTEncoderXPCService"
         #expect(ProcessKind.classify(path: encoder) == .xpcHelper)
